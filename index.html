@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a8192">
+  <title>WildCrumb — Taste The Sky</title>
+  <style>
+    @font-face {
+      font-family: "Passion One";
+      src: url("assets/fonts/PassionOne-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Suisse Fallback";
+      src: url("assets/fonts/Inter-Medium.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 450 500;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Suisse Fallback";
+      src: url("assets/fonts/Inter-SemiBold.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    :root {
+      --desktop-scale: 1;
+      --header-scale: 1;
+      --brand-edge-margin: 45px;
+      --social-edge-margin: 38.6204px;
+      --design-width: 1726;
+      --design-height: 1195;
+      --tablet-layout: 0;
+      --mobile-layout: 0;
+      --hero-background-crop: 0.115;
+      --final-background-crop: 0.303;
+      --sky-blue: #4a8192;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--sky-blue);
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 320vh;
+      margin: 0;
+      color: #fff;
+      background: var(--sky-blue);
+      font-family: "Suisse Fallback", Arial, sans-serif;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+
+    body::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    button,
+    a {
+      color: inherit;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .experience {
+      position: relative;
+      height: 320vh;
+    }
+
+    .viewport {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--sky-blue);
+    }
+
+    .stage {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      width: 1726px;
+      height: 1195px;
+      transform: translate(-50%, -50%) scale(var(--desktop-scale));
+      transform-origin: 50% 50%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      will-change: transform, opacity;
+    }
+
+    .stage.is-ready {
+      opacity: 1;
+    }
+
+    .scene {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--sky-blue);
+    }
+
+    .landscape {
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      left: 50%;
+      width: 105vw;
+      height: auto;
+      max-width: none;
+      user-select: none;
+      pointer-events: none;
+      transform: translate3d(-50%, 0, 0);
+      will-change: transform;
+    }
+
+    .scene-vignette {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(6, 40, 52, 0.035), transparent 32%, rgba(18, 25, 9, 0.025));
+    }
+
+    #cookie-canvas {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scene-nav {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .scene-nav.is-ready {
+      opacity: 1;
+    }
+
+    .brand {
+      position: absolute;
+      top: calc(36px * var(--header-scale));
+      left: calc(var(--brand-edge-margin) * var(--header-scale));
+      width: 167px;
+      height: 35.2px;
+      object-fit: fill;
+      pointer-events: auto;
+      transform: scale(var(--header-scale));
+      transform-origin: left top;
+    }
+
+    .primary-nav {
+      position: absolute;
+      top: calc(30px * var(--header-scale));
+      left: 50%;
+      display: flex;
+      gap: 7px;
+      height: 47px;
+      pointer-events: auto;
+      transform: translateX(-50%) scale(var(--header-scale));
+      transform-origin: center top;
+    }
+
+    .nav-pill {
+      height: 47px;
+      padding: 0 18px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(10.7px);
+      -webkit-backdrop-filter: blur(10.7px);
+      font-size: 13.3846px;
+      font-weight: 450;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill:focus-visible {
+      background: rgba(0, 0, 0, 0.28);
+      outline: none;
+    }
+
+    .nav-pill--shop {
+      width: 92.7932px;
+      padding: 0 18px;
+      gap: 10px;
+      justify-content: flex-start;
+      background: #0b0b0b;
+    }
+
+    .nav-pill--shop img {
+      width: 14.79px;
+      height: 14.79px;
+    }
+
+    .nav-pill--cookies { width: 86px; }
+    .nav-pill--about { width: 92px; }
+    .nav-pill--ingredients { width: 104px; }
+
+    .social-nav {
+      position: absolute;
+      top: calc(30px * var(--header-scale));
+      right: calc(var(--social-edge-margin) * var(--header-scale));
+      display: flex;
+      gap: 7px;
+      height: 47px;
+      pointer-events: auto;
+      transform: scale(var(--header-scale));
+      transform-origin: right top;
+    }
+
+    .tablet-menu-panel {
+      display: contents;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .social-tray {
+      width: 138.3796px;
+      height: 47px;
+      padding: 0 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 11, 11, 0.1);
+      backdrop-filter: blur(15.7px);
+      -webkit-backdrop-filter: blur(15.7px);
+    }
+
+    .social-tray a {
+      display: grid;
+      width: 14.79px;
+      height: 14.79px;
+      place-items: center;
+    }
+
+    .social-tray img {
+      width: 14.79px;
+      height: 14.79px;
+    }
+
+    .cart-button {
+      width: 47px;
+      height: 47px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #0b0b0b;
+      cursor: pointer;
+    }
+
+    .cart-button img {
+      width: 14px;
+      height: 14px;
+    }
+
+    .display-title {
+      position: absolute;
+      z-index: 2;
+      margin: 0;
+      color: #fff;
+      font-family: "Passion One", Impact, sans-serif;
+      font-weight: 400;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      perspective: 800px;
+    }
+
+    .display-title span {
+      display: inline-block;
+      transform-origin: 50% 70%;
+      will-change: transform, opacity;
+    }
+
+    .hero-title {
+      top: 167px;
+      left: 271px;
+      width: 1184px;
+      height: 242px;
+      font-size: 255px;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    .difference-title {
+      top: 937px;
+      left: 364px;
+      width: 998px;
+      height: 192px;
+      font-size: 202px;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    .callouts {
+      --callout-height: 81px;
+      --callout-half-height: 40.5px;
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .callout {
+      position: absolute;
+      display: flex;
+      gap: 6px;
+      width: max-content;
+      height: var(--callout-height);
+      align-items: stretch;
+    }
+
+    .callout__label,
+    .callout__icon {
+      height: var(--callout-height);
+      will-change: transform, opacity;
+    }
+
+    .callout__label {
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(35.8px);
+      -webkit-backdrop-filter: blur(35.8px);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .callout__icon {
+      width: 81px;
+      flex: 0 0 81px;
+      border-radius: 24.1277px;
+      display: grid;
+      place-items: center;
+      background: #0b0b0b;
+    }
+
+    .callout__icon img {
+      width: 24.13px;
+      height: 24.13px;
+    }
+
+    .callout--dark,
+    .callout--butter {
+      top: calc(50% - var(--section-callout-row-offset, 0px) - var(--callout-half-height));
+    }
+
+    .callout--maple,
+    .callout--snap {
+      top: calc(50% + var(--section-callout-row-offset, 0px) - var(--callout-half-height));
+    }
+
+    .callout--dark,
+    .callout--maple {
+      right: calc(50% + var(--section-cookie-radius, 0px) + var(--section-callout-gap, 0px));
+    }
+
+    .callout--butter,
+    .callout--snap {
+      left: calc(50% + var(--section-cookie-radius, 0px) + var(--section-callout-gap, 0px));
+    }
+
+    .callout--dark .callout__label { width: 275px; }
+
+    .callout--butter .callout__label { width: 288px; }
+
+    .callout--maple .callout__label { width: 293px; }
+
+    .callout--snap .callout__label { width: 238px; }
+
+    @media (max-width: 1060px) {
+      :root {
+        --tablet-layout: 1;
+      }
+
+      .brand {
+        z-index: 2;
+      }
+
+      .hero-title {
+        top: 80px;
+        left: 163px;
+        width: 1400px;
+        height: 266px;
+        font-size: 280px;
+      }
+
+      .menu-toggle {
+        position: absolute;
+        z-index: 3;
+        top: clamp(24px, 3vw, 30px);
+        right: clamp(20px, 4vw, 36px);
+        width: 47px;
+        height: 47px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: #0b0b0b;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      .menu-toggle__lines,
+      .menu-toggle__lines::before,
+      .menu-toggle__lines::after {
+        width: 17px;
+        height: 2px;
+        border-radius: 999px;
+        display: block;
+        background: #fff;
+        transition: transform 220ms ease, opacity 160ms ease;
+      }
+
+      .menu-toggle__lines {
+        position: relative;
+      }
+
+      .menu-toggle__lines::before,
+      .menu-toggle__lines::after {
+        position: absolute;
+        left: 0;
+        content: "";
+      }
+
+      .menu-toggle__lines::before { transform: translateY(-5px); }
+      .menu-toggle__lines::after { transform: translateY(5px); }
+
+      .scene-nav.is-menu-open .menu-toggle__lines {
+        background: transparent;
+      }
+
+      .scene-nav.is-menu-open .menu-toggle__lines::before {
+        transform: rotate(45deg);
+      }
+
+      .scene-nav.is-menu-open .menu-toggle__lines::after {
+        transform: rotate(-45deg);
+      }
+
+      .scene-nav.is-menu-open {
+        pointer-events: auto;
+      }
+
+      .tablet-menu-panel {
+        position: absolute;
+        z-index: 2;
+        top: clamp(82px, 11vw, 94px);
+        right: clamp(20px, 4vw, 36px);
+        width: min(360px, calc(100vw - 40px));
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        display: grid;
+        gap: 7px;
+        background: rgba(22, 59, 70, 0.48);
+        box-shadow: 0 18px 60px rgba(7, 24, 30, 0.22);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-10px) scale(0.98);
+        transform-origin: right top;
+        transition: opacity 180ms ease, transform 220ms ease, visibility 0s linear 220ms;
+      }
+
+      .scene-nav.is-menu-open .tablet-menu-panel {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+        transition-delay: 0s;
+      }
+
+      .tablet-menu-panel .primary-nav,
+      .tablet-menu-panel .social-nav {
+        position: static;
+        top: auto;
+        right: auto;
+        left: auto;
+        width: 100%;
+        height: auto;
+        transform: none;
+      }
+
+      .tablet-menu-panel .primary-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .tablet-menu-panel .nav-pill {
+        width: 100%;
+        min-width: 0;
+        height: 47px;
+        padding-inline: 14px;
+      }
+
+      .tablet-menu-panel .nav-pill--shop {
+        justify-content: center;
+      }
+
+      .tablet-menu-panel .social-nav {
+        display: flex;
+        gap: 7px;
+      }
+
+      .tablet-menu-panel .social-tray {
+        width: auto;
+        flex: 1 1 auto;
+      }
+
+      .tablet-menu-panel .social-tray a {
+        width: 47px;
+        height: 47px;
+      }
+
+      .tablet-menu-panel .cart-button {
+        flex: 0 0 47px;
+      }
+
+      .menu-toggle:focus-visible,
+      .tablet-menu-panel button:focus-visible,
+      .tablet-menu-panel a:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+    }
+
+    /*
+      The tablet composition remains usable down to 621px. Below that width its
+      scaled stage becomes too shallow for a portrait viewport and the ingredient
+      labels fall below a readable size, so phones use a portrait-first stage.
+    */
+    @media (max-width: 620px) {
+      :root {
+        --mobile-layout: 1;
+      }
+
+      .viewport {
+        height: 100svh;
+        height: 100dvh;
+      }
+
+      .landscape {
+        width: auto;
+        min-width: 100%;
+        height: 145svh;
+        height: 145dvh;
+        object-fit: cover;
+      }
+
+      .brand {
+        top: 25px;
+        left: 20px;
+        transform: scale(0.75);
+      }
+
+      .menu-toggle {
+        top: 20px;
+        right: 18px;
+        width: 48px;
+        height: 48px;
+      }
+
+      .tablet-menu-panel {
+        top: 78px;
+        right: 18px;
+        width: calc(100vw - 36px);
+        max-height: calc(100dvh - 96px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .tablet-menu-panel .nav-pill,
+      .tablet-menu-panel .cart-button {
+        min-height: 48px;
+      }
+
+      .hero-title,
+      .difference-title {
+        left: 50%;
+        width: 530px;
+        transform: translateX(-50%);
+      }
+
+      .hero-title {
+        top: var(--mobile-hero-title-top, 130px);
+        height: 104px;
+        font-size: 102px;
+        line-height: 1;
+      }
+
+      .difference-title {
+        top: var(--mobile-difference-title-top, 92px);
+        height: 96px;
+        font-size: 92px;
+        line-height: 1;
+      }
+
+      .callouts {
+        top: var(--mobile-callouts-top, calc(50% + 175px));
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        width: 530px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--mobile-callout-grid-gap, 10px);
+        transform: translateX(-50%);
+      }
+
+      .callout,
+      .callout--dark,
+      .callout--butter,
+      .callout--maple,
+      .callout--snap {
+        position: static;
+        width: 100%;
+        height: 72px;
+        gap: 6px;
+      }
+
+      .callout__label,
+      .callout__icon {
+        height: 72px;
+        border-radius: 21px;
+      }
+
+      .callout__label {
+        min-width: 0;
+        flex: 1 1 auto;
+        padding: 0 10px;
+        font-size: 19px;
+        line-height: 1.08;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .callout__icon {
+        width: 72px;
+        flex-basis: 72px;
+      }
+
+      .callout--dark .callout__label,
+      .callout--butter .callout__label,
+      .callout--maple .callout__label,
+      .callout--snap .callout__label {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .nav-pill { transition: none; }
+      .menu-toggle__lines,
+      .menu-toggle__lines::before,
+      .menu-toggle__lines::after,
+      .tablet-menu-panel { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="experience" aria-label="WildCrumb cookie experience">
+    <div class="viewport">
+      <div class="scene" aria-hidden="true">
+        <img class="landscape" id="landscape" src="assets/background.png" alt="">
+        <div class="scene-vignette"></div>
+      </div>
+
+      <nav class="scene-nav" id="site-header" aria-label="Primary navigation">
+        <a href="#top" aria-label="WildCrumb home">
+          <img class="brand" src="assets/icons/brand.svg" alt="WildCrumb">
+        </a>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="tablet-menu" aria-expanded="false" aria-label="Open navigation menu">
+          <span class="menu-toggle__lines" aria-hidden="true"></span>
+        </button>
+
+        <div class="tablet-menu-panel" id="tablet-menu">
+          <div class="primary-nav">
+            <button class="nav-pill nav-pill--shop" type="button">
+              <img src="assets/icons/category.svg" alt="">
+              <span>Shop</span>
+            </button>
+            <button class="nav-pill nav-pill--cookies" type="button" data-scroll="top">Cookies</button>
+            <button class="nav-pill nav-pill--about" type="button">About Us</button>
+            <button class="nav-pill nav-pill--ingredients" type="button" data-scroll="bottom">Ingredients</button>
+          </div>
+
+          <div class="social-nav">
+            <div class="social-tray">
+              <a href="#instagram" aria-label="Instagram"><img src="assets/icons/instagram.svg" alt=""></a>
+              <a href="#threads" aria-label="Threads"><img src="assets/icons/threads.svg" alt=""></a>
+              <a href="#x" aria-label="X"><img src="assets/icons/x.svg" alt=""></a>
+            </div>
+            <button class="cart-button" type="button" aria-label="Shopping cart">
+              <img src="assets/icons/cart.svg" alt="">
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="stage" id="stage">
+        <canvas id="cookie-canvas" aria-hidden="true"></canvas>
+
+        <h1 class="display-title hero-title" id="hero-title" aria-label="Taste The Sky"></h1>
+        <h2 class="display-title difference-title" id="difference-title" aria-label="The Difference"></h2>
+
+        <div class="callouts" aria-label="Cookie ingredients">
+          <div class="callout callout--dark" data-order="0">
+            <div class="callout__label">70% Single-Origin Dark</div>
+            <div class="callout__icon"><img src="assets/icons/chocolate.svg" alt=""></div>
+          </div>
+
+          <div class="callout callout--butter" data-order="1">
+            <div class="callout__icon"><img src="assets/icons/leaf.svg" alt=""></div>
+            <div class="callout__label">Organic Grass-fed Butter</div>
+          </div>
+
+          <div class="callout callout--maple" data-order="2">
+            <div class="callout__label">Organic Maple &amp; Coconut</div>
+            <div class="callout__icon"><img src="assets/icons/egg.svg" alt=""></div>
+          </div>
+
+          <div class="callout callout--snap" data-order="3">
+            <div class="callout__icon"><img src="assets/icons/flash.svg" alt=""></div>
+            <div class="callout__label">Light, Aerated Snap</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/three.min.js"></script>
+  <script src="assets/vendor/GLTFLoader.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const rootStyles = getComputedStyle(document.documentElement);
+      const readToken = (name, fallback) => {
+        const value = Number.parseFloat(rootStyles.getPropertyValue(name));
+        return Number.isFinite(value) ? value : fallback;
+      };
+      const DESIGN = Object.freeze({
+        width: readToken("--design-width", 1726),
+        height: readToken("--design-height", 1195),
+        heroCrop: readToken("--hero-background-crop", 0.115),
+        finalCrop: readToken("--final-background-crop", 0.303),
+      });
+      const COOKIE_MODEL = Object.freeze({
+        url: "assets/models/chocolate-chip-cookie.web.glb",
+        embeddedUrl: "assets/models/chocolate-chip-cookie.glb.gz.js",
+        targetDiameter: 532,
+      });
+      const COOKIE_LAYOUT = Object.freeze({
+        minimumTitleGap: 20,
+        desktopHeroBottom: 409,
+        sectionTwoScale: 0.96,
+        calloutGap: 36,
+        calloutRowRadiusRatio: 0.84,
+        transitionLift: 9,
+      });
+      const TABLET_LAYOUT = Object.freeze({
+        minimumCookieDiameter: 260,
+        maximumCookieDiameter: 340,
+        cookieWidthRatio: 0.38,
+        heroGap: 18,
+        minimumBottomMargin: 56,
+        bottomMarginRatio: 0.08,
+      });
+      const MOBILE_LAYOUT = Object.freeze({
+        heroTitleGapRatio: 0.055,
+        minimumHeroTitleGap: 44,
+        maximumHeroTitleGap: 58,
+        differenceTitleGapRatio: 0.045,
+        minimumDifferenceTitleGap: 34,
+        maximumDifferenceTitleGap: 46,
+        detailsCookieGapRatio: 0.045,
+        minimumDetailsCookieGap: 34,
+        maximumDetailsCookieGap: 50,
+        detailsGridGapRatio: 0.045,
+        minimumDetailsGridGap: 16,
+        maximumDetailsGridGap: 22,
+      });
+      const MOTION = Object.freeze({
+        scrollDampingMs: 220,
+        maximumFrameDeltaMs: 64,
+      });
+
+      const viewport = document.querySelector(".viewport");
+      const stage = document.getElementById("stage");
+      const siteHeader = document.getElementById("site-header");
+      const brand = document.querySelector(".brand");
+      const landscape = document.getElementById("landscape");
+      const heroTitle = document.getElementById("hero-title");
+      const differenceTitle = document.getElementById("difference-title");
+      const menuToggle = document.getElementById("menu-toggle");
+      const tabletMenu = document.getElementById("tablet-menu");
+      const calloutLayer = document.querySelector(".callouts");
+      const callouts = [...document.querySelectorAll(".callout")];
+      const canvas = document.getElementById("cookie-canvas");
+
+      const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+      const lerp = (from, to, amount) => from + (to - from) * amount;
+      const easeOutCubic = (value) => 1 - Math.pow(1 - value, 3);
+      const easeInOutCubic = (value) => value < 0.5
+        ? 4 * value * value * value
+        : 1 - Math.pow(-2 * value + 2, 3) / 2;
+      const easeOutBack = (value) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(value - 1, 3) + c1 * Math.pow(value - 1, 2);
+      };
+
+      const splitTitle = (element, text) => {
+        const fragment = document.createDocumentFragment();
+        [...text].forEach((character, index) => {
+          const span = document.createElement("span");
+          span.dataset.index = index;
+          span.textContent = character === " " ? "\u00a0" : character;
+          fragment.appendChild(span);
+        });
+        element.appendChild(fragment);
+        return [...element.children];
+      };
+
+      const heroLetters = splitTitle(heroTitle, "Taste The Sky");
+      const differenceLetters = splitTitle(differenceTitle, "The Difference");
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(
+        -DESIGN.width / 2,
+        DESIGN.width / 2,
+        DESIGN.height / 2,
+        -DESIGN.height / 2,
+        0.1,
+        4000,
+      );
+      camera.position.z = 2000;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(DESIGN.width, DESIGN.height, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0x000000, 0);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x704019, 0.82));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(-450, 650, 1200);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xffb56b, 0.24);
+      rimLight.position.set(600, -100, 500);
+      scene.add(rimLight);
+
+      const cookieGroup = new THREE.Group();
+      scene.add(cookieGroup);
+
+      const cookieModel = new THREE.Group();
+      cookieGroup.add(cookieModel);
+
+      let modelReady = false;
+      let backgroundReady = landscape.complete && landscape.naturalWidth > 0;
+
+      const modelLoader = new THREE.GLTFLoader();
+      const handleModelLoaded = (gltf) => {
+        const model = gltf.scene;
+        model.updateMatrixWorld(true);
+
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const faceDiameter = Math.max(size.x, size.y);
+        const normalizedScale = COOKIE_MODEL.targetDiameter / faceDiameter;
+
+        model.position.sub(center);
+        model.traverse((child) => {
+          if (!child.isMesh) return;
+          child.castShadow = false;
+          child.receiveShadow = false;
+
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach((material) => {
+            if (!material) return;
+            material.metalness = 0;
+            material.roughness = Math.max(0.72, material.roughness ?? 0.72);
+            if (material.map) {
+              material.map.colorSpace = THREE.SRGBColorSpace;
+              material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            }
+            material.needsUpdate = true;
+          });
+        });
+
+        cookieModel.scale.setScalar(normalizedScale);
+        cookieModel.add(model);
+        modelReady = true;
+        markReady();
+      };
+
+      const handleModelFailure = (error) => {
+        console.error("Unable to load the cookie GLB model.", error);
+        modelReady = true;
+        markReady();
+      };
+
+      const loadEmbeddedModelScript = () => new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = COOKIE_MODEL.embeddedUrl;
+        script.onload = () => {
+          script.remove();
+          resolve();
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error("Unable to load the embedded cookie model data."));
+        };
+        document.head.appendChild(script);
+      });
+
+      const decodeEmbeddedModel = async () => {
+        const chunks = window.__COOKIE_MODEL_GZIP_BASE64_CHUNKS;
+        if (!Array.isArray(chunks) || chunks.length === 0) {
+          throw new Error("Embedded cookie model data is unavailable.");
+        }
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("This browser does not support local model decompression.");
+        }
+
+        const compressedChunks = chunks.map((chunk) => {
+          const binary = atob(chunk);
+          const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) {
+            bytes[index] = binary.charCodeAt(index);
+          }
+          return bytes;
+        });
+        delete window.__COOKIE_MODEL_GZIP_BASE64_CHUNKS;
+
+        const compressedBlob = new Blob(compressedChunks, { type: "application/gzip" });
+        const decompressedStream = compressedBlob
+          .stream()
+          .pipeThrough(new DecompressionStream("gzip"));
+        return new Response(decompressedStream).arrayBuffer();
+      };
+
+      const loadEmbeddedCookieModel = async () => {
+        await loadEmbeddedModelScript();
+        const modelBuffer = await decodeEmbeddedModel();
+        modelLoader.parse(modelBuffer, "", handleModelLoaded, handleModelFailure);
+      };
+
+      const useEmbeddedModel = window.location.protocol === "file:"
+        || new URLSearchParams(window.location.search).has("embedded-model");
+
+      if (useEmbeddedModel) {
+        loadEmbeddedCookieModel().catch(handleModelFailure);
+      } else {
+        modelLoader.load(
+          COOKIE_MODEL.url,
+          handleModelLoaded,
+          undefined,
+          () => loadEmbeddedCookieModel().catch(handleModelFailure),
+        );
+      }
+
+      let fontsReady = false;
+      let introStart = Number.POSITIVE_INFINITY;
+      let targetScroll = 0;
+      let smoothScroll = 0;
+      let backgroundHeight = 1;
+      let rafId = 0;
+      let layoutRafId = 0;
+      let cookieHeroY = -76;
+      let cookieSectionY = 0;
+      let cookieHeroScale = 1;
+      let cookieSectionScale = 1;
+      let isTabletLayout = false;
+      let menuOpen = false;
+      let previousFrameTime = performance.now();
+
+      const markReady = () => {
+        if (!fontsReady || !modelReady || !backgroundReady || stage.classList.contains("is-ready")) return;
+        stage.classList.add("is-ready");
+        siteHeader.classList.add("is-ready");
+        introStart = performance.now() + 360;
+      };
+
+      Promise.resolve(document.fonts ? document.fonts.ready : undefined).then(() => {
+        fontsReady = true;
+        markReady();
+      });
+
+      const setMenuOpen = (open, restoreFocus = true) => {
+        const nextOpen = isTabletLayout && open;
+        menuOpen = nextOpen;
+        siteHeader.classList.toggle("is-menu-open", nextOpen);
+        menuToggle.setAttribute("aria-expanded", String(nextOpen));
+        menuToggle.setAttribute(
+          "aria-label",
+          nextOpen ? "Close navigation menu" : "Open navigation menu",
+        );
+        tabletMenu.toggleAttribute("inert", isTabletLayout && !nextOpen);
+
+        if (nextOpen) {
+          requestAnimationFrame(() => {
+            tabletMenu.querySelector("button, a")?.focus();
+          });
+          return;
+        }
+
+        if (restoreFocus && tabletMenu.contains(document.activeElement)) {
+          menuToggle.focus();
+        }
+      };
+
+      const syncNavigationMode = (tabletLayout) => {
+        const modeChanged = tabletLayout !== isTabletLayout;
+        isTabletLayout = tabletLayout;
+        menuToggle.tabIndex = tabletLayout ? 0 : -1;
+        menuToggle.setAttribute("aria-hidden", String(!tabletLayout));
+
+        if (!tabletLayout) {
+          menuOpen = false;
+          siteHeader.classList.remove("is-menu-open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.setAttribute("aria-label", "Open navigation menu");
+          tabletMenu.removeAttribute("inert");
+          return;
+        }
+
+        if (modeChanged || !menuOpen) tabletMenu.setAttribute("inert", "");
+      };
+
+      const updateLayout = () => {
+        const mobileLayout = readToken("--mobile-layout", 0) > 0.5;
+        const scale = mobileLayout
+          ? Math.max(window.innerWidth / DESIGN.width, window.innerHeight / DESIGN.height)
+          : Math.min(window.innerWidth / DESIGN.width, window.innerHeight / DESIGN.height);
+        const tabletLayout = readToken("--tablet-layout", 0) > 0.5;
+        const headerScale = tabletLayout
+          ? clamp(window.innerWidth / 900, 0.82, 1)
+          : Math.min(1, window.innerWidth / DESIGN.width);
+        const differenceTop = differenceTitle.offsetTop;
+        const corridorTop = COOKIE_LAYOUT.desktopHeroBottom + COOKIE_LAYOUT.minimumTitleGap;
+        const corridorBottom = differenceTop - COOKIE_LAYOUT.minimumTitleGap;
+        const corridorDiameter = Math.max(1, corridorBottom - corridorTop);
+        const fittedDiameter = Math.min(COOKIE_MODEL.targetDiameter, corridorDiameter);
+        const corridorCenter = (corridorTop + corridorBottom) / 2;
+
+        cookieHeroY = DESIGN.height / 2 - corridorCenter;
+        cookieSectionScale = fittedDiameter / COOKIE_MODEL.targetDiameter;
+        cookieHeroScale = cookieSectionScale;
+        document.documentElement.style.setProperty("--desktop-scale", String(scale));
+        document.documentElement.style.setProperty("--header-scale", String(headerScale));
+
+        const stageBounds = stage.getBoundingClientRect();
+        const viewportBounds = viewport.getBoundingClientRect();
+        const stageCenterY = stageBounds.top + stageBounds.height / 2;
+        const viewportCenterY = viewportBounds.top + viewportBounds.height / 2;
+        const sectionCookieRadius = COOKIE_MODEL.targetDiameter
+          * cookieSectionScale
+          * COOKIE_LAYOUT.sectionTwoScale
+          / 2;
+
+        cookieSectionY = (stageCenterY - viewportCenterY) / Math.max(scale, 0.0001);
+        if (tabletLayout) {
+          const heroBounds = heroTitle.getBoundingClientRect();
+          const desiredCookieDiameter = clamp(
+            window.innerWidth * TABLET_LAYOUT.cookieWidthRatio,
+            TABLET_LAYOUT.minimumCookieDiameter,
+            TABLET_LAYOUT.maximumCookieDiameter,
+          );
+          const desiredCookieRadius = desiredCookieDiameter / 2;
+          const bottomMargin = Math.max(
+            TABLET_LAYOUT.minimumBottomMargin,
+            viewportBounds.height * TABLET_LAYOUT.bottomMarginRatio,
+          );
+          const naturalCookieCenter = heroBounds.bottom
+            + TABLET_LAYOUT.heroGap
+            + desiredCookieRadius;
+          const maximumCookieCenter = viewportBounds.bottom - bottomMargin - desiredCookieRadius;
+          const cookieCenterY = Math.min(naturalCookieCenter, maximumCookieCenter);
+
+          cookieHeroY = (stageCenterY - cookieCenterY) / Math.max(scale, 0.0001);
+          cookieHeroScale = desiredCookieDiameter
+            / (COOKIE_MODEL.targetDiameter * Math.max(scale, 0.0001));
+        }
+        if (mobileLayout) {
+          const headerBottom = Math.max(
+            brand.getBoundingClientRect().bottom,
+            menuToggle.getBoundingClientRect().bottom,
+          );
+          const heroTitleGap = clamp(
+            viewportBounds.height * MOBILE_LAYOUT.heroTitleGapRatio,
+            MOBILE_LAYOUT.minimumHeroTitleGap,
+            MOBILE_LAYOUT.maximumHeroTitleGap,
+          );
+          const differenceTitleGap = clamp(
+            viewportBounds.height * MOBILE_LAYOUT.differenceTitleGapRatio,
+            MOBILE_LAYOUT.minimumDifferenceTitleGap,
+            MOBILE_LAYOUT.maximumDifferenceTitleGap,
+          );
+          const toStageY = (viewportY) => (
+            viewportY - stageBounds.top
+          ) / Math.max(scale, 0.0001);
+
+          document.documentElement.style.setProperty(
+            "--mobile-hero-title-top",
+            `${toStageY(headerBottom + heroTitleGap)}px`,
+          );
+          document.documentElement.style.setProperty(
+            "--mobile-difference-title-top",
+            `${toStageY(headerBottom + differenceTitleGap)}px`,
+          );
+
+          const heroBounds = heroTitle.getBoundingClientRect();
+          const heroCookieDiameter = clamp(window.innerWidth * 0.72, 250, 310);
+          const heroCookieRadius = heroCookieDiameter / 2;
+          const heroCookieCenter = Math.min(
+            heroBounds.bottom + 18 + heroCookieRadius,
+            viewportBounds.bottom - Math.max(42, viewportBounds.height * 0.055) - heroCookieRadius,
+          );
+          const sectionCookieDiameter = clamp(window.innerWidth * 0.67, 235, 300);
+          const sectionCookieCenter = viewportBounds.top + viewportBounds.height * 0.445;
+          const detailsCookieGap = clamp(
+            viewportBounds.height * MOBILE_LAYOUT.detailsCookieGapRatio,
+            MOBILE_LAYOUT.minimumDetailsCookieGap,
+            MOBILE_LAYOUT.maximumDetailsCookieGap,
+          );
+          const detailsGridGap = clamp(
+            viewportBounds.width * MOBILE_LAYOUT.detailsGridGapRatio,
+            MOBILE_LAYOUT.minimumDetailsGridGap,
+            MOBILE_LAYOUT.maximumDetailsGridGap,
+          );
+
+          cookieHeroY = (stageCenterY - heroCookieCenter) / Math.max(scale, 0.0001);
+          cookieHeroScale = heroCookieDiameter
+            / (COOKIE_MODEL.targetDiameter * Math.max(scale, 0.0001));
+          cookieSectionY = (stageCenterY - sectionCookieCenter) / Math.max(scale, 0.0001);
+          cookieSectionScale = sectionCookieDiameter
+            / (
+              COOKIE_MODEL.targetDiameter
+              * COOKIE_LAYOUT.sectionTwoScale
+              * Math.max(scale, 0.0001)
+            );
+          document.documentElement.style.setProperty(
+            "--mobile-callouts-top",
+            `${toStageY(
+              sectionCookieCenter + sectionCookieDiameter / 2 + detailsCookieGap
+            )}px`,
+          );
+          document.documentElement.style.setProperty(
+            "--mobile-callout-grid-gap",
+            `${detailsGridGap / Math.max(scale, 0.0001)}px`,
+          );
+        }
+        syncNavigationMode(tabletLayout);
+        calloutLayer.style.setProperty("--section-cookie-radius", `${sectionCookieRadius}px`);
+        calloutLayer.style.setProperty("--section-callout-gap", `${COOKIE_LAYOUT.calloutGap}px`);
+        calloutLayer.style.setProperty(
+          "--section-callout-row-offset",
+          `${sectionCookieRadius * COOKIE_LAYOUT.calloutRowRadiusRatio}px`,
+        );
+        backgroundHeight = landscape.getBoundingClientRect().height || window.innerHeight;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      };
+
+      const scheduleLayoutUpdate = () => {
+        if (layoutRafId) return;
+        layoutRafId = requestAnimationFrame(() => {
+          layoutRafId = 0;
+          updateLayout();
+        });
+      };
+
+      const updateScrollTarget = () => {
+        const distance = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScroll = clamp(window.scrollY / distance);
+      };
+
+      const setLetterMotion = (letters, introProgress, scrollProgress, isDifference) => {
+        letters.forEach((letter, index) => {
+          if (!isDifference) {
+            const enter = easeOutCubic(clamp((introProgress - index * 0.024) / 0.63));
+            const leave = easeInOutCubic(clamp((scrollProgress - 0.08 - index * 0.019) / 0.29));
+            const direction = index % 2 === 0 ? -1 : 1;
+            const enterX = (1 - enter) * (direction * 52 + 80);
+            const enterY = (1 - enter) * -310;
+            const leaveX = leave * ((index - (letters.length - 1) / 2) * 39 + direction * 28);
+            const leaveY = -430 * Math.pow(leave, 1.8);
+            const rotateX = (1 - enter) * 74 - leave * 24;
+            const rotateZ = (1 - enter) * direction * 9 + leave * direction * (17 + index * 1.7);
+            const opacity = enter * (1 - clamp((leave - 0.58) / 0.42));
+            letter.style.opacity = opacity.toFixed(4);
+            letter.style.transform = `translate3d(${enterX + leaveX}px, ${enterY + leaveY}px, 0) rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`;
+            return;
+          }
+
+          const enter = easeOutBack(clamp((scrollProgress - 0.27 - index * 0.006) / 0.22));
+          const opacity = clamp((scrollProgress - 0.27 - index * 0.005) / 0.13);
+          const y = (1 - enter) * 250;
+          const x = (1 - enter) * ((index - letters.length / 2) * 9);
+          const rotateX = (1 - enter) * -66;
+          const rotateZ = (1 - enter) * (index % 2 ? 5 : -5);
+          letter.style.opacity = opacity.toFixed(4);
+          letter.style.transform = `translate3d(${x}px, ${y}px, 0) rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`;
+        });
+      };
+
+      const setCalloutMotion = (progress) => {
+        callouts.forEach((callout, index) => {
+          const icon = callout.querySelector(".callout__icon");
+          const label = callout.querySelector(".callout__label");
+          const iconProgress = easeOutBack(clamp((progress - 0.63 - index * 0.026) / 0.13));
+          const labelProgress = easeOutCubic(clamp((progress - 0.74 - index * 0.025) / 0.17));
+          const iconIsLast = callout.lastElementChild === icon;
+          const labelOrigin = iconIsLast ? "right center" : "left center";
+
+          icon.style.opacity = clamp(iconProgress).toFixed(4);
+          icon.style.transform = `scale(${Math.max(0, iconProgress).toFixed(4)}) rotate(${(1 - iconProgress) * 18}deg)`;
+          label.style.opacity = labelProgress.toFixed(4);
+          label.style.transformOrigin = labelOrigin;
+          label.style.transform = `scaleX(${Math.max(0.001, labelProgress).toFixed(4)})`;
+        });
+      };
+
+      const renderFrame = (time) => {
+        const introProgress = clamp((time - introStart) / 1350);
+        const frameDelta = clamp(time - previousFrameTime, 0, MOTION.maximumFrameDeltaMs);
+        const scrollSmoothing = 1 - Math.exp(-frameDelta / MOTION.scrollDampingMs);
+        previousFrameTime = time;
+        smoothScroll += (targetScroll - smoothScroll) * scrollSmoothing;
+        if (Math.abs(targetScroll - smoothScroll) < 0.00008) smoothScroll = targetScroll;
+
+        const transition = easeInOutCubic(clamp((smoothScroll - 0.08) / 0.72));
+        const heroOffset = -backgroundHeight * DESIGN.heroCrop;
+        const finalOffset = -backgroundHeight * DESIGN.finalCrop;
+        const backgroundOffset = lerp(heroOffset, finalOffset, transition);
+        landscape.style.transform = `translate3d(-50%, ${backgroundOffset}px, 0)`;
+
+        setLetterMotion(heroLetters, introProgress, smoothScroll, false);
+        setLetterMotion(differenceLetters, introProgress, smoothScroll, true);
+        setCalloutMotion(smoothScroll);
+
+        const cookieIntro = easeOutBack(clamp((introProgress - 0.22) / 0.72));
+        const cookieScroll = transition;
+        const cookieTargetY = lerp(cookieHeroY, cookieSectionY, cookieScroll);
+        const cookieTargetScale = lerp(
+          cookieHeroScale,
+          cookieSectionScale * COOKIE_LAYOUT.sectionTwoScale,
+          cookieScroll,
+        );
+        cookieGroup.position.x = lerp(155, 0, clamp(cookieIntro)) + Math.sin(cookieScroll * Math.PI) * -20;
+        cookieGroup.position.y = lerp(430, cookieTargetY, clamp(cookieIntro))
+          + Math.sin(cookieScroll * Math.PI) * COOKIE_LAYOUT.transitionLift;
+        const cookieScale = isTabletLayout
+          ? lerp(0.18, cookieTargetScale, Math.max(0, cookieIntro))
+          : lerp(0.18, cookieHeroScale, Math.max(0, cookieIntro))
+            * lerp(1, COOKIE_LAYOUT.sectionTwoScale, cookieScroll);
+        cookieGroup.scale.setScalar(Math.max(0.001, cookieScale));
+        cookieGroup.rotation.y = cookieScroll * Math.PI;
+        cookieGroup.rotation.z = lerp(-0.09, 0.19, cookieScroll);
+
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      const settleBackground = () => {
+        backgroundReady = true;
+        updateLayout();
+        markReady();
+      };
+
+      landscape.addEventListener("load", settleBackground, { once: true });
+      landscape.addEventListener("error", settleBackground, { once: true });
+      window.addEventListener("resize", scheduleLayoutUpdate, { passive: true });
+      window.visualViewport?.addEventListener("resize", scheduleLayoutUpdate, { passive: true });
+      if (typeof ResizeObserver !== "undefined") {
+        const viewportResizeObserver = new ResizeObserver(scheduleLayoutUpdate);
+        viewportResizeObserver.observe(viewport);
+      }
+      window.addEventListener("scroll", updateScrollTarget, { passive: true });
+      menuToggle.addEventListener("click", () => setMenuOpen(!menuOpen));
+      tabletMenu.addEventListener("click", (event) => {
+        if (event.target.closest("button, a")) setMenuOpen(false, false);
+      });
+      siteHeader.addEventListener("click", (event) => {
+        if (!menuOpen) return;
+        if (menuToggle.contains(event.target) || tabletMenu.contains(event.target)) return;
+        setMenuOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (!menuOpen || !isTabletLayout) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setMenuOpen(false);
+          return;
+        }
+        if (event.key !== "Tab") return;
+
+        const focusable = [
+          menuToggle,
+          ...tabletMenu.querySelectorAll("button:not([disabled]), a[href]"),
+        ];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+      document.querySelectorAll("[data-scroll]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const destination = button.dataset.scroll === "bottom"
+            ? document.documentElement.scrollHeight - window.innerHeight
+            : 0;
+          window.scrollTo({ top: destination, behavior: "smooth" });
+        });
+      });
+
+      updateLayout();
+      if (backgroundReady) markReady();
+      updateScrollTarget();
+      rafId = requestAnimationFrame(renderFrame);
+
+      window.addEventListener("pagehide", () => cancelAnimationFrame(rafId), { once: true });
+    })();
+  </script>
+</body>
+</html>
