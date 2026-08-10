@@ -571,6 +571,21 @@
     }
 
     /*
+      Once a tablet becomes narrower than this aspect ratio, the width-sized
+      background cannot retain full viewport coverage after the final parallax
+      crop. Use the same crop-safe portrait height as the phone composition.
+    */
+    @media (max-width: 1060px) and (max-aspect-ratio: 49 / 64) {
+      .landscape {
+        width: auto;
+        min-width: 105vw;
+        height: 145svh;
+        height: 145dvh;
+        object-fit: cover;
+      }
+    }
+
+    /*
       The tablet composition remains usable down to 621px. Below that width its
       scaled stage becomes too shallow for a portrait viewport and the ingredient
       labels fall below a readable size, so phones use a portrait-first stage.
